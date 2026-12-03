@@ -1,0 +1,78 @@
+/* =========================================================
+   스크롤 줌 구간 (데모 5·6·7 공통)
+   - 구간 높이만큼 스크롤하는 동안 화면은 멈춰 있고, 그림만 다가감
+   - 글 단계: 0–24% 상담 신청, 24–54% 사안 검토, 54–84% 서류 작성, 84–100% 결과 안내
+   - 지원 브라우저: animation-timeline (CSS만), 그 외: zoom.js가 data-step 으로 같은 결과
+   ========================================================= */
+.zoom { position: relative; height: 460vh; view-timeline: --zoom block; background: var(--zbg, var(--bg)); color: var(--zfg, var(--text)); }
+.zoom-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.zoom-visual { position: absolute; inset: 0; }
+.zoom-head { position: absolute; z-index: 3; top: 104px; left: 0; right: 0; pointer-events: none; }
+.zoom-head .kicker { font-size: 14px; font-weight: 600; color: var(--pen); }
+.zoom-head h2 { font-weight: 700; font-size: clamp(26px, 3vw, 36px); line-height: 1.3; letter-spacing: -.035em; margin-top: 8px; }
+
+.zoom-steps { position: absolute; z-index: 3; left: max(32px, calc((100vw - var(--max)) / 2 + 32px)); bottom: 56px; width: min(380px, calc(100% - 40px)); display: grid; }
+.zoom-steps li { grid-area: 1 / 1; align-self: end; padding: 20px 24px 24px; background: var(--zcard, var(--card)); border-top: 2px solid currentColor; border-radius: 0 0 12px 12px; opacity: 0; transform: translateY(12px); }
+.zoom-steps .num { display: flex; justify-content: space-between; font-size: 13px; color: var(--zmuted, var(--muted)); font-variant-numeric: tabular-nums; }
+.zoom-steps .num b { color: var(--pen); font-weight: 600; }
+.zoom-steps h3 { font-size: 24px; font-weight: 700; letter-spacing: -.03em; margin: 4px 0 4px; }
+.zoom-steps p { color: var(--zsub, var(--text-2)); font-size: 15px; line-height: 1.6; }
+.zoom-bar { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 3px; background: var(--zline, var(--line)); }
+.zoom-bar i { position: absolute; inset: 0; background: var(--pen); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+.zoom-hint { position: absolute; z-index: 3; right: max(32px, calc((100vw - var(--max)) / 2 + 32px)); bottom: 64px; font-size: 13px; color: var(--zmuted, var(--muted)); display: flex; align-items: center; gap: 8px; }
+.zoom-hint svg { width: 16px; height: 16px; }
+
+/* 글 단계: CSS 스크롤 연동 */
+@supports (animation-timeline: view()) {
+  .zoom-steps li { animation: zStep linear both; animation-timeline: --zoom; }
+  .zoom-steps li:nth-child(1) { animation-name: zStepFirst; animation-range: contain 0% contain 24%; }
+  .zoom-steps li:nth-child(2) { animation-range: contain 24% contain 54%; }
+  .zoom-steps li:nth-child(3) { animation-range: contain 54% contain 84%; }
+  .zoom-steps li:nth-child(4) { animation-name: zStepLast; animation-range: contain 84% contain 100%; }
+  .zoom-bar i { animation: zBar linear both; animation-timeline: --zoom; animation-range: contain 0% contain 100%; }
+  .zoom-hint { animation: zHint linear both; animation-timeline: --zoom; animation-range: contain 0% contain 6%; }
+  .zoom-head { animation: zHint linear both; animation-timeline: --zoom; animation-range: contain 4% contain 10%; }
+}
+@keyframes zStep { 0% { opacity: 0; transform: translateY(12px); } 12%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-12px); } }
+@keyframes zStepFirst { 0%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-12px); } }
+@keyframes zStepLast { 0% { opacity: 0; transform: translateY(12px); } 25%, 100% { opacity: 1; transform: none; } }
+@keyframes zBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes zHint { to { opacity: 0; } }
+
+/* 대체: zoom.js 가 넣는 data-step */
+.no-sda .zoom-steps li { transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.no-sda .zoom[data-step="1"] li:nth-child(1), .no-sda .zoom[data-step="2"] li:nth-child(2),
+.no-sda .zoom[data-step="3"] li:nth-child(3), .no-sda .zoom[data-step="4"] li:nth-child(4) { opacity: 1; transform: none; }
+.no-sda .zoom-head, .no-sda .zoom-hint { transition: opacity .3s; }
+.no-sda .zoom:not([data-step="1"]) .zoom-hint, .no-sda .zoom:not([data-step="1"]) .zoom-head { opacity: 0; }
+
+@media (max-width: 760px) {
+  .zoom-head { top: 88px; }
+  .zoom-head h2 { font-size: 24px; }
+  .zoom-steps { left: 20px; right: 20px; width: auto; bottom: 88px; }
+  .zoom-steps li { padding: 16px 20px 20px; }
+  .zoom-steps h3 { font-size: 21px; }
+  .zoom-hint { display: none; }
+}
+
+/* 움직임 줄이기: 멈춘 그림 한 장 + 네 단계 목록 */
+@media (prefers-reduced-motion: reduce) {
+  .zoom { height: auto; }
+  .zoom-stage { position: relative; height: auto; min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 0 48px; }
+  .zoom-steps { position: relative; left: auto; bottom: auto; margin: 0 auto; width: min(var(--max), 100%); padding: 0 32px; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .zoom-steps li { grid-area: auto; opacity: 1 !important; transform: none !important; animation: none !important; }
+  .zoom-bar, .zoom-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 760px) { .zoom-steps { grid-template-columns: 1fr; padding: 0 20px; } }
+
+/* 데모 6·7: 3D 장면은 어두운 방이라 이 구간만 어두운 바탕 */
+.zoom.dark { --zbg: #0b0a09; --zfg: #efe7d8; --zcard: rgba(20, 17, 13, .9); --zmuted: #a89d8b; --zsub: #c7bcaa; --zline: rgba(239, 231, 216, .15); }
+.zoom.dark .zoom-head h2 { color: #f4ede0; }
+.zoom.dark .zoom-head .kicker { color: #e0786e; }
+.zoom.dark .zoom-steps .num b { color: #e0786e; }
+.zoom-visual canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.zoom-visual .zposter { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .6s; }
+.zoom-visual.ready .zposter { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .zoom.dark .zoom-visual { position: relative; height: 56vh; } }
+.zoom-visual canvas { opacity: 0; transition: opacity .8s var(--ease); }
+.zoom-visual.ready canvas { opacity: 1; }
